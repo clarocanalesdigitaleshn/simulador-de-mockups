@@ -1,0 +1,6 @@
+{
+  "name": "Simulador de Mockups",
+  "description": "A professional WhatsApp conversation simulator for Claro Honduras, featuring custom flows, list messages, and multi-format exports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
