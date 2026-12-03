@@ -907,38 +907,44 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Quick Insert Bar */}
-                <div className="px-3 py-2 bg-[#15151a] border-b border-white/5 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-                  <span className="text-[9px] font-bold uppercase text-[#8696a0] shrink-0 mr-1">Insertar:</span>
+                {/* Quick Insert Bar (adaptada al canal activo) */}
+                <div className="px-3.5 py-2.5 bg-[#15151a] border-b border-white/5 flex flex-wrap items-center gap-2 shrink-0">
+                  <span className="text-[9.5px] font-bold uppercase tracking-wider text-[#8696a0] mr-0.5">Insertar:</span>
                   {[
                     { label: 'Bot', snippet: 'Bot: ' },
                     { label: 'Cliente', snippet: 'Cliente: ' },
                     { label: 'Botones', snippet: 'Botones: Opción 1, Opción 2' },
                     { label: 'Lista', snippet: 'Lista: Ver menú | Opción 1, Opción 2, Opción 3' },
-                    { label: 'Campo Web', snippet: 'Correo: Correo\nPassword: Contraseña\nBoton: Enviar' },
-                    { label: 'Desplegable', snippet: 'Select: Tipo de servicio | Móvil Prepago | Móvil Pospago | Claro Hogar\nBoton: Enviar' },
-                    { label: 'Radio', snippet: 'Radio: Opción 1 | Opción 2 | Opción 3\nBoton: Continuar' },
-                    { label: 'Check', snippet: 'Check: Acepto los términos y condiciones' },
+                    ...(chatMode === 'web'
+                      ? [
+                          { label: 'Login Web', snippet: 'Correo: Correo\nPassword: Contraseña\nBoton: Enviar' },
+                          { label: 'Desplegable', snippet: 'Select: Tipo de servicio | Móvil Prepago | Móvil Pospago | Claro Hogar\nBoton: Enviar' },
+                          { label: 'Radio', snippet: 'Radio: Opción 1 | Opción 2 | Opción 3\nBoton: Continuar' },
+                          { label: 'Check', snippet: 'Check: Acepto los términos y condiciones' },
+                        ]
+                      : []),
                     { label: 'Imagen Bot', snippet: 'Imagen Bot Horizontal: ' },
                   ].map(btn => (
                     <button
                       key={btn.label}
                       type="button"
                       onClick={() => handleInsertQuickSnippet(btn.snippet)}
-                      className="px-2 py-1 rounded-md bg-white/[0.04] hover:bg-white/10 text-[#d1d7db] border border-white/10 text-[10px] font-semibold flex items-center gap-1 cursor-pointer shrink-0"
+                      className="px-2.5 py-1 rounded-lg bg-white/[0.04] hover:bg-white/10 text-[#d1d7db] border border-white/10 text-[10.5px] font-semibold flex items-center gap-1 cursor-pointer transition-all"
                     >
                       <Plus size={10} className="text-[#DA291C]" />
                       {btn.label}
                     </button>
                   ))}
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('flow')}
-                    className="px-2 py-1 rounded-md bg-[#DA291C]/15 hover:bg-[#DA291C]/30 text-[#ff7a70] border border-[#DA291C]/30 text-[10px] font-bold flex items-center gap-1 cursor-pointer shrink-0"
-                  >
-                    <Layers size={10} />
-                    Crear Flow Visual
-                  </button>
+                  {(chatMode === 'whatsapp' || chatMode === 'web') && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('flow')}
+                      className="px-2.5 py-1 rounded-lg bg-[#DA291C]/15 hover:bg-[#DA291C]/30 text-[#ff7a70] border border-[#DA291C]/30 text-[10.5px] font-bold flex items-center gap-1 cursor-pointer transition-all"
+                    >
+                      <Layers size={10} />
+                      Crear Flow Visual
+                    </button>
+                  )}
                 </div>
 
                 <textarea 

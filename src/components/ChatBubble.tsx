@@ -53,11 +53,27 @@ const ClaroAvatar = ({ chatMode }: { chatMode?: string }) => {
 export const WebInlineFlow: React.FC<{
   step: FlowStep;
   time: string;
+  chatMode?: 'whatsapp' | 'web' | 'messenger' | 'instagram';
   onOptionClick?: (option: string) => void;
   onFlowFinish?: () => void;
   controlledPage?: number;
-}> = ({ step, time, onOptionClick, onFlowFinish, controlledPage }) => {
+}> = ({ step, time, chatMode = 'web', onOptionClick, onFlowFinish, controlledPage }) => {
   const isInlineCard = step.type === 'web_card';
+  const isDarkChannel = chatMode === 'whatsapp' || chatMode === 'instagram';
+  const accentBtnClass =
+    chatMode === 'messenger'
+      ? 'bg-[#0084FF] hover:bg-[#006fe0]'
+      : chatMode === 'instagram'
+      ? 'bg-[#3797f0] hover:bg-[#1f83e0]'
+      : chatMode === 'whatsapp'
+      ? 'bg-[#00a884] hover:bg-[#008f70]'
+      : 'bg-[#DA291C] hover:bg-[#b32217]';
+  const cardSurfaceClass = isDarkChannel
+    ? 'bg-[#202c33] border border-white/10 text-[#e9edef]'
+    : 'bg-white border border-gray-200 text-gray-800';
+  const primaryTextClass = isDarkChannel ? 'text-[#e9edef]' : 'text-gray-800';
+  const mutedTextClass = isDarkChannel ? 'text-[#8696a0]' : 'text-gray-500';
+  const dividerBorderClass = isDarkChannel ? 'border-white/15' : 'border-gray-300';
   const pages = isInlineCard
     ? (step.pages || [[]])
     : normalizeFlowPages(step.pages, step.buttonText || 'Enviar', step.type, step.preformErrorType);
@@ -313,7 +329,7 @@ export const WebInlineFlow: React.FC<{
 
                 if (block.type === 'inputs') {
                   return (
-                    <div key={`inp_${bIdx}`} className="bg-white border border-gray-200 rounded-xl px-4 py-3 shadow-2xs space-y-3 overflow-hidden">
+                    <div key={`inp_${bIdx}`} className={`${cardSurfaceClass} rounded-xl px-4 py-3 shadow-2xs space-y-3 overflow-hidden`}>
                       {block.items.map((field, inputIdx) => {
                         const trimmed = field.trim();
                         const classified = classifyFlowLine(field);
@@ -327,20 +343,20 @@ export const WebInlineFlow: React.FC<{
                           const options = parts.slice(1);
                           return (
                             <div key={inputIdx} className="space-y-1">
-                              <label className="block text-[11px] font-semibold text-gray-500">{label}</label>
+                              <label className={`block text-[11px] font-semibold ${mutedTextClass}`}>{label}</label>
                               <div className="relative">
                                 <select
                                   value={formValues[fieldKey] || ''}
                                   onChange={(e) => handleInputChange(fieldKey, e.target.value)}
                                   disabled={isSubmitted || isSending}
-                                  className="w-full bg-transparent border-b border-gray-300 focus:border-[#DA291C] py-2 pr-7 text-[13px] text-gray-800 outline-none appearance-none cursor-pointer transition-colors disabled:opacity-70"
+                                  className={`w-full bg-transparent border-b ${dividerBorderClass} focus:border-[#DA291C] py-2 pr-7 text-[13px] ${primaryTextClass} outline-none appearance-none cursor-pointer transition-colors disabled:opacity-70`}
                                 >
-                                  <option value="" disabled>Selecciona una opción</option>
+                                  <option value="" disabled className="text-black">Selecciona una opción</option>
                                   {options.map((opt, oIdx) => (
-                                    <option key={oIdx} value={opt}>{opt}</option>
+                                    <option key={oIdx} value={opt} className="text-black">{opt}</option>
                                   ))}
                                 </select>
-                                <ChevronRight size={14} className="rotate-90 absolute right-1 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                                <ChevronRight size={14} className={`rotate-90 absolute right-1 top-1/2 -translate-y-1/2 ${mutedTextClass} pointer-events-none`} />
                               </div>
                             </div>
                           );
@@ -364,7 +380,7 @@ export const WebInlineFlow: React.FC<{
                                       onChange={() => handleInputChange(fieldKey, opt)}
                                       className="accent-[#DA291C] w-4 h-4 cursor-pointer"
                                     />
-                                    <span className="text-[13px] text-gray-800">{opt}</span>
+                                    <span className={`text-[13px] ${primaryTextClass}`}>{opt}</span>
                                   </label>
                                 );
                               })}
@@ -386,7 +402,7 @@ export const WebInlineFlow: React.FC<{
                           };
                           return (
                             <div key={inputIdx} className="space-y-1.5 py-0.5">
-                              <span className="block text-[11px] font-semibold text-gray-500">{label}</span>
+                              <span className={`block text-[11px] font-semibold ${mutedTextClass}`}>{label}</span>
                               {options.map((opt, oIdx) => (
                                 <label key={oIdx} className="flex items-center gap-2.5 cursor-pointer">
                                   <input
@@ -396,7 +412,7 @@ export const WebInlineFlow: React.FC<{
                                     onChange={() => toggleOpt(opt)}
                                     className="accent-[#DA291C] w-4 h-4 rounded cursor-pointer"
                                   />
-                                  <span className="text-[13px] text-gray-800">{opt}</span>
+                                  <span className={`text-[13px] ${primaryTextClass}`}>{opt}</span>
                                 </label>
                               ))}
                             </div>
@@ -415,7 +431,7 @@ export const WebInlineFlow: React.FC<{
                                 onChange={(e) => handleInputChange(fieldKey, e.target.checked ? 'true' : 'false')}
                                 className="accent-[#DA291C] w-4 h-4 mt-0.5 rounded cursor-pointer shrink-0"
                               />
-                              <span className="text-[12.5px] text-gray-700 leading-snug" dangerouslySetInnerHTML={{ __html: txt }} />
+                              <span className={`text-[12.5px] ${primaryTextClass} leading-snug`} dangerouslySetInnerHTML={{ __html: txt }} />
                             </label>
                           );
                         }
@@ -524,7 +540,7 @@ export const WebInlineFlow: React.FC<{
                         type="button"
                         onClick={() => handleButtonClick(label, stepIdx)}
                         disabled={isSending || (isSubmitted && !isRestartBtn)}
-                        className="w-full bg-[#DA291C] hover:bg-[#b32217] active:scale-[0.98] text-white font-bold py-3 px-4 rounded-xl shadow-md transition-all text-[14px] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
+                        className={`w-full ${accentBtnClass} active:scale-[0.98] text-white font-bold py-3 px-4 rounded-xl shadow-md transition-all text-[14px] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed`}
                       >
                         {isSending && idx === 0 ? (
                           <>
@@ -546,7 +562,7 @@ export const WebInlineFlow: React.FC<{
                   <button
                     type="submit"
                     disabled={isSubmitted || isSending}
-                    className="w-full bg-[#DA291C] hover:bg-[#b32217] active:scale-[0.98] text-white font-bold py-3 px-4 rounded-xl shadow-md transition-all text-[14px] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
+                    className={`w-full ${accentBtnClass} active:scale-[0.98] text-white font-bold py-3 px-4 rounded-xl shadow-md transition-all text-[14px] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed`}
                   >
                     {isSending ? (
                       <>
@@ -882,7 +898,7 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
           if (isWeb) {
             btnClass = 'bg-[#DA291C] hover:bg-[#b32217] text-white font-bold rounded-xl active:scale-[0.98] justify-center text-center shadow-md';
           } else if (isWhatsapp) {
-            btnClass = 'bg-[#202c33] hover:bg-[#2a3942] text-[#53bdeb] border border-[rgba(255,255,255,0.05)] active:scale-[0.98] justify-start text-left';
+            btnClass = 'bg-[#202c33] hover:bg-[#2a3942] text-[#53bdeb] border border-[rgba(255,255,255,0.05)] rounded-xl active:scale-[0.98] justify-start text-left';
           } else if (isMessenger) {
             btnClass = 'bg-white hover:bg-[#f2f2f2] text-[#0084FF] border border-[#e4e6eb] shadow-xs active:bg-gray-100 rounded-[20px] justify-start text-left';
           } else { // Instagram
@@ -984,9 +1000,9 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
       <motion.div
         initial={{ opacity: 0, y: 10, scale: 0.95 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        className={`flex w-full items-start gap-2 justify-start ${isWeb ? 'pl-[38px]' : ''}`}
+        className={`flex w-full items-start gap-2 justify-start ${showAvatar ? 'pl-[38px]' : ''}`}
       >
-        <WebInlineFlow step={step} time={time} onFlowFinish={onFlowFinish} />
+        <WebInlineFlow step={step} time={time} chatMode={chatMode} onFlowFinish={onFlowFinish} />
       </motion.div>
     );
   }
