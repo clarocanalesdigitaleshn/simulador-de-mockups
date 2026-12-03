@@ -72,8 +72,8 @@ Bot: ¿En qué puedo ayudarte hoy?`;
 export default function App() {
   const savedDraft = useRef(loadAutosave());
 
-  const [inputText, setInputText] = useState(() => savedDraft.current?.inputText || DEFAULT_TEXT);
-  const [history, setHistory] = useState<string[]>(() => [savedDraft.current?.inputText || DEFAULT_TEXT]);
+  const [inputText, setInputText] = useState(DEFAULT_TEXT);
+  const [history, setHistory] = useState<string[]>([DEFAULT_TEXT]);
   const [historyIndex, setHistoryIndex] = useState(0);
   const [flowData, setFlowData] = useState<FlowStep[]>([]);
   const [displayedMessages, setDisplayedMessages] = useState<FlowStep[]>([]);
@@ -880,6 +880,18 @@ export default function App() {
                       >
                         <Redo2 size={15} />
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setInputText(DEFAULT_TEXT);
+                          handleUpdate(DEFAULT_TEXT, true);
+                          showToast('Chat reiniciado al texto inicial');
+                        }}
+                        title="Reiniciar al texto inicial"
+                        className="p-1.5 text-[#8696a0] hover:text-white hover:bg-white/5 rounded-md transition-all cursor-pointer"
+                      >
+                        <RefreshCw size={14} />
+                      </button>
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5">
@@ -907,23 +919,23 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Quick Insert Bar (adaptada al canal activo) */}
-                <div className="px-3.5 py-2.5 bg-[#15151a] border-b border-white/5 flex flex-wrap items-center gap-2 shrink-0">
+                {/* Quick Insert Bar (todas las opciones siempre visibles) */}
+                <div className="px-3.5 py-2.5 bg-[#15151a] border-b border-white/5 flex flex-wrap items-center gap-1.5 shrink-0">
                   <span className="text-[9.5px] font-bold uppercase tracking-wider text-[#8696a0] mr-0.5">Insertar:</span>
                   {[
                     { label: 'Bot', snippet: 'Bot: ' },
                     { label: 'Cliente', snippet: 'Cliente: ' },
                     { label: 'Botones', snippet: 'Botones: Opción 1, Opción 2' },
                     { label: 'Lista', snippet: 'Lista: Ver menú | Opción 1, Opción 2, Opción 3' },
-                    ...(chatMode === 'web'
-                      ? [
-                          { label: 'Login Web', snippet: 'Correo: Correo\nPassword: Contraseña\nBoton: Enviar' },
-                          { label: 'Desplegable', snippet: 'Select: Tipo de servicio | Móvil Prepago | Móvil Pospago | Claro Hogar\nBoton: Enviar' },
-                          { label: 'Radio', snippet: 'Radio: Opción 1 | Opción 2 | Opción 3\nBoton: Continuar' },
-                          { label: 'Check', snippet: 'Check: Acepto los términos y condiciones' },
-                        ]
-                      : []),
-                    { label: 'Imagen Bot', snippet: 'Imagen Bot Horizontal: ' },
+                    { label: 'Login Web', snippet: 'Correo: Correo\nPassword: Contraseña\nBoton: Enviar' },
+                    { label: 'Desplegable', snippet: 'Select: Tipo de servicio | Móvil Prepago | Móvil Pospago | Claro Hogar\nBoton: Enviar' },
+                    { label: 'Radio', snippet: 'Radio: Opción 1 | Opción 2 | Opción 3\nBoton: Continuar' },
+                    { label: 'Check', snippet: 'Check: Acepto los términos y condiciones' },
+                    { label: 'Preform', snippet: 'Preform: Autenticación Claro' },
+                    { label: 'Img Bot', snippet: 'Imagen Bot: ' },
+                    { label: 'Img Bot Horiz.', snippet: 'Imagen Bot Horizontal: ' },
+                    { label: 'Img Cliente', snippet: 'Imagen Cliente: ' },
+                    { label: 'Img Cliente Horiz.', snippet: 'Imagen Cliente Horizontal: ' },
                   ].map(btn => (
                     <button
                       key={btn.label}
@@ -935,16 +947,14 @@ export default function App() {
                       {btn.label}
                     </button>
                   ))}
-                  {(chatMode === 'whatsapp' || chatMode === 'web') && (
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('flow')}
-                      className="px-2.5 py-1 rounded-lg bg-[#DA291C]/15 hover:bg-[#DA291C]/30 text-[#ff7a70] border border-[#DA291C]/30 text-[10.5px] font-bold flex items-center gap-1 cursor-pointer transition-all"
-                    >
-                      <Layers size={10} />
-                      Crear Flow Visual
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('flow')}
+                    className="px-2.5 py-1 rounded-lg bg-[#DA291C]/15 hover:bg-[#DA291C]/30 text-[#ff7a70] border border-[#DA291C]/30 text-[10.5px] font-bold flex items-center gap-1 cursor-pointer transition-all"
+                  >
+                    <Layers size={10} />
+                    Crear Flow Visual
+                  </button>
                 </div>
 
                 <textarea 
@@ -1192,7 +1202,7 @@ export default function App() {
                 }
                 setIsExporting(true);
                 try {
-                  await exportToPPT('capture-wrapper', flowData);
+                  await exportToPPT('capture-wrapper', flowData, chatMode);
                 } catch (e) {
                   alert('Error al exportar PPTX. Por favor intenta de nuevo.');
                 } finally {
