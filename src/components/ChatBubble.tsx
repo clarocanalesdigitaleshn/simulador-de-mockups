@@ -996,11 +996,12 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
   }
 
   if (step.type === 'web_card') {
+    if (!isWeb) return null;
     return (
       <motion.div
         initial={{ opacity: 0, y: 10, scale: 0.95 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        className={`flex w-full items-start gap-2 justify-start ${showAvatar ? 'pl-[38px]' : ''}`}
+        className="flex w-full items-start gap-2 justify-start pl-[38px]"
       >
         <WebInlineFlow step={step} time={time} chatMode={chatMode} onFlowFinish={onFlowFinish} />
       </motion.div>
